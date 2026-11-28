@@ -263,16 +263,18 @@ def _merge_identity(left: tuple, right: tuple) -> tuple:
                  for one, other in zip(left, right))
 
 
-def _describe(identity: tuple) -> str:
+def _describe(identity: tuple, names: tuple[str, ...] | None = None) -> str:
     """Name an identity in an error, distinguishing a gap from a datum.
 
     An unobserved field prints bare as ``unknown``; a field measured as the
     string ``"unknown"`` prints quoted. Rendering the two alike would turn a
-    gap into a datum inside the very message meant to explain one.
+    gap into a datum inside the very message meant to explain one. Pass
+    ``names`` to describe only the fields a message is actually about.
     """
     return ", ".join(
         f"{name}=" + ("unknown" if value is None else repr(value))
         for name, value in zip(IDENTITY, identity)
+        if names is None or name in names
     )
 
 
@@ -297,40 +299,25 @@ def dataset_identity(path: str | Path) -> tuple | None:
     if not path.exists():
         return None
     claim = EMPTY_IDENTITY
-    claimed_at = 0
+    # Which line established each field, so a conflict names the two rows that
+    # actually disagree rather than the first row that contributed anything.
+    origin = [0] * len(IDENTITY)
     for number, record in _read_numbered(path):
         incoming = _identity_of(record.get("provenance"))
         conflicts = identity_conflicts(claim, incoming)
         if conflicts:
+            established = origin[IDENTITY.index(conflicts[0])]
             raise RecordError(
-                f"{path}: the records on lines {claimed_at} and {number} disagree "
-                f"on {', '.join(conflicts)}. Line {claimed_at} holds "
-                f"{_describe(claim)}; line {number} holds {_describe(incoming)}"
+                f"{path}: the records on lines {established} and {number} "
+                f"disagree on {', '.join(conflicts)}. Line {established} "
+                f"established {_describe(claim, conflicts)}; line {number} "
+                f"carries {_describe(incoming, conflicts)}"
             )
-        if claim == EMPTY_IDENTITY and incoming != EMPTY_IDENTITY:
-            claimed_at = number
+        for index, value in enumerate(incoming):
+            if value is not None and claim[index] is None:
+                origin[index] = number
         claim = _merge_identity(claim, incoming)
     return None if claim == EMPTY_IDENTITY else claim
-
-
-def _claimed_identity(path: Path) -> tuple:
-    """What a dataset already claims, read only as far as it takes to know.
-
-    ``append_many`` needs to know what the file claims, not whether the file
-    was internally consistent before this process touched it. That full audit
-    is :func:`dataset_identity`. Re-auditing the whole dataset on every append
-    made a run quadratic in its own length, for a guarantee the run had already
-    checked once. Stopping at the first fully observed identity keeps it linear:
-    2000 sequential appends measured 0.20 s here.
-    """
-    if not path.exists():
-        return EMPTY_IDENTITY
-    claim = EMPTY_IDENTITY
-    for _, record in _read_numbered(path):
-        claim = _merge_identity(claim, _identity_of(record.get("provenance")))
-        if all(value is not None for value in claim):
-            break
-    return claim
 
 
 def append(path: str | Path, record: AttemptRecord) -> Path:
@@ -341,37 +328,23 @@ def append(path: str | Path, record: AttemptRecord) -> Path:
 def append_many(path: str | Path, records: tuple[AttemptRecord, ...] | list[AttemptRecord]) -> Path:
     """Append several records in order, creating parent directories.
 
-    Refuses a write that would contradict what the dataset already claims
-    about its model or runtime. The refusal happens before any byte is written,
-    so a rejected batch leaves the file exactly as it was; this module has no
-    update or delete path to undo a partial append with.
-
-    A record that observed none of the identity fields -- a failed attempt,
-    which is exactly what must stay in the denominator -- contradicts nothing
-    and always appends. Only a field both sides measured, and measured
-    differently, is a conflict. ``cli.cmd_run`` checks the same thing once
-    before its first model call, so a run should never reach this refusal.
+    This path deliberately does **not** refuse a record whose identity differs
+    from the dataset's. Refusing here is refusing after the model call that
+    produced the record, and the caller can then no longer record the attempt
+    it already made -- which shrinks the denominator ``runner/analysis.py``
+    counts over. Enforcing one identity per dataset has to happen before
+    inference, and where that gate belongs is an open design question; see
+    :func:`dataset_identity` for the detection this module does provide.
     """
     path = Path(path)
     if path.exists() and not path.is_file():
         raise RecordError(f"{path}: not a regular file")
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = []
-    identity = _claimed_identity(path)
     for position, record in enumerate(records, start=1):
         if not isinstance(record, AttemptRecord):
             raise RecordError(f"expected AttemptRecord, got {type(record).__name__}")
         wire = record.as_dict()
-        incoming = _identity_of(wire.get("provenance"))
-        conflicts = identity_conflicts(identity, incoming)
-        if conflicts:
-            raise RecordError(
-                f"{path}: record {position} would contradict this dataset on "
-                f"{', '.join(conflicts)}. Dataset holds {_describe(identity)}; "
-                f"record {position} carries {_describe(incoming)}. "
-                "Write it to a separate attempts file."
-            )
-        identity = _merge_identity(identity, incoming)
         line = json.dumps(wire, ensure_ascii=False, sort_keys=True)
         if "\n" in line:
             raise RecordError("a JSON line must not contain a newline")
