@@ -406,7 +406,7 @@ def check_recording(errors: list[str], counts: Counter) -> None:
     from runner.models import ExecutionSite, Provenance
     from runner.outcomes import Correctness, Outcome
     from runner.recording import (
-        UNKNOWN, AttemptRecord, RecordError, append, read_attempts,
+        UNCLEAR_SITE, UNKNOWN, AttemptRecord, RecordError, append, read_attempts,
     )
 
     record = AttemptRecord(
@@ -480,6 +480,19 @@ def check_recording(errors: list[str], counts: Counter) -> None:
             )
         if UNKNOWN is None:
             errors.append("recording: UNKNOWN must not be None")
+
+        # No write-time identity refusal is asserted here. Enforcement has to
+        # happen before inference, not at the append that follows it, and
+        # where that gate belongs is an open design question. What this module
+        # does provide is detection, covered by the dataset_identity tests and
+        # by the retained-dataset audit.
+        if UNCLEAR_SITE != ExecutionSite.UNKNOWN.value:
+            errors.append(
+                "recording: UNCLEAR_SITE no longer matches "
+                "models.ExecutionSite.UNKNOWN, so an unclear site would "
+                "compare as a measured one"
+            )
+
     counts["recording checks"] += 1
 
 
@@ -1064,6 +1077,111 @@ class CheckerTests(unittest.TestCase):
             self.assertTrue(any("must be null" in e for e in errors), errors)
         finally:
             recording.encode = original
+
+    def test_dataset_identity_reports_a_file_that_already_mixes_models(self):
+        from runner import recording
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attempts.jsonl"
+            rows = []
+            for model in ("model-one", "model-two"):
+                rows.append(json.dumps({"provenance": {
+                    "execution_site": "local", "model_id": model,
+                    "model_revision": None, "harness": "ollama",
+                    "harness_version": "0.40.7"}}))
+            path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            with self.assertRaises(recording.RecordError) as caught:
+                recording.dataset_identity(path)
+            self.assertIn("model_id", str(caught.exception))
+            self.assertIn("lines 1, 2", str(caught.exception))
+
+    def test_dataset_identity_reports_physical_line_numbers(self):
+        """A reader sent to the wrong row cannot repair the right one."""
+        from runner import recording
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attempts.jsonl"
+            base = {"execution_site": "local", "model_revision": None,
+                    "harness": "ollama", "harness_version": "0.40.7"}
+            path.write_text(
+                "\n" + json.dumps({"provenance": dict(base, model_id="one")})
+                + "\n\n" + json.dumps({"provenance": dict(base, model_id="two")})
+                + "\n", encoding="utf-8")
+            with self.assertRaises(recording.RecordError) as caught:
+                recording.dataset_identity(path)
+            self.assertIn("lines 2, 4", str(caught.exception))
+
+    def test_a_conflict_names_the_row_that_established_the_field(self):
+        """The first contributing row is not the row that set the conflict."""
+        from runner import recording
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attempts.jsonl"
+            path.write_text(
+                json.dumps({"provenance": {"execution_site": "local"}}) + "\n"
+                + json.dumps({"provenance": {"model_id": "one"}}) + "\n"
+                + json.dumps({"provenance": {"model_id": "two"}}) + "\n",
+                encoding="utf-8")
+            with self.assertRaises(recording.RecordError) as caught:
+                recording.dataset_identity(path)
+            message = str(caught.exception)
+            self.assertIn("line 2 holds 'one'", message)
+            self.assertIn("line 3 holds 'two'", message)
+            self.assertNotIn("line 1 holds", message)
+
+    def test_each_conflicting_field_names_its_own_origin(self):
+        """Attributing every field to one line credits a row with a value it
+        never carried."""
+        from runner import recording
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attempts.jsonl"
+            path.write_text(
+                json.dumps({"provenance": {"model_id": "one"}}) + "\n"
+                + json.dumps({"provenance": {"harness_version": "v1"}}) + "\n"
+                + json.dumps({"provenance": {"model_id": "two",
+                                             "harness_version": "v2"}}) + "\n",
+                encoding="utf-8")
+            with self.assertRaises(recording.RecordError) as caught:
+                recording.dataset_identity(path)
+            message = str(caught.exception)
+            self.assertIn("model_id: line 1 holds 'one'", message)
+            self.assertIn("harness_version: line 2 holds 'v1'", message)
+            self.assertNotIn("line 1 holds 'v1'", message)
+
+    def test_an_unobserved_identity_field_is_not_a_second_identity(self):
+        """A failed attempt names no model, so it contradicts none.
+
+        The denominator rule outranks naming a runtime an attempt never had:
+        every attempted run is written, failures included. Reading null as a
+        rival identity made the honest encoding of a failure unstorable.
+        """
+        from runner import recording
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attempts.jsonl"
+            known = {"execution_site": "local", "model_id": "model-one",
+                     "model_revision": None, "harness": "ollama",
+                     "harness_version": "0.40.7"}
+            path.write_text(
+                json.dumps({"provenance": known}) + "\n"
+                + json.dumps({"provenance": dict(known, model_id=None)}) + "\n"
+                + json.dumps({"provenance": None}) + "\n", encoding="utf-8")
+            self.assertEqual(
+                recording.dataset_identity(path),
+                ("local", "model-one", None, "ollama", "0.40.7"))
+
+    def test_describe_separates_an_unobserved_field_from_a_measured_one(self):
+        from runner import recording
+        rendered = recording._describe(("unknown", None, None, None, None))
+        self.assertIn("execution_site='unknown'", rendered)
+        self.assertIn("model_id=unknown", rendered)
+        self.assertNotIn("model_id='unknown'", rendered)
+
+    def test_retained_datasets_hold_one_identity_each(self):
+        from runner import recording
+        for name in ("fixtures/attempts/example.jsonl",
+                     "evidence/local/pilot-2026-11-08/attempts.jsonl"):
+            path = ROOT / name
+            if not path.exists():
+                continue
+            identity = recording.dataset_identity(path)
+            self.assertIsNotNone(identity, name)
 
     def test_frontend_check_catches_an_external_url(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -191,6 +191,48 @@ own. `correctness` is only meaningful for a readable decision.
 `provenance.execution_site` has no default. A permitted local or API fallback
 is never presentable as an Alpha run; see [Alpha constraints](alpha.md).
 
+### One dataset holds one model and runtime
+
+`recording.IDENTITY` names the five provenance fields that together say what
+produced an attempt: `execution_site`, `model_id`, `model_revision`, `harness`,
+and `harness_version`. `recording.dataset_identity` audits a file and reports
+one that already holds more than one identity, naming the two physical lines
+that disagree and the fields they disagree on. The offline lane runs it over
+every retained dataset.
+
+The reason is in `runner/analysis.py`: it pairs attempts across arms and
+computes a single `effect`. Two models' attempts in one file would be averaged
+into an effect belonging to neither, and nothing downstream could notice,
+because every record would still be individually well formed.
+
+**Null is not a claim.** An unobserved identity field neither matches a known
+value nor contradicts one, and only a field two records both measured, and
+measured differently, is a conflict. `ExecutionSite.UNKNOWN` counts as
+unobserved: it has no default and reaches the wire as the string `"unknown"`,
+which is this one field's way of spelling a gap. An attempt that never reached
+the model has no model to name, so reading its null as a rival identity would
+make the honest encoding of a failure unstorable — and every attempted run must
+be written, failures included.
+
+**This is detection, not enforcement, and that gap is deliberate.**
+`recording.append_many` does not refuse a record whose identity differs from
+the dataset's. Refusing at the write means refusing *after* the model call that
+produced the record, and the caller can then no longer record the attempt it
+already made. Two verification rounds found two separate routes to that
+outcome, because `models.UnapprovedAdapter` re-reads the daemon version on
+every attempt by design, so any single pre-run comparison can be stale by the
+time generation happens. A gate that must hold before inference has to live
+where the live version is known, which changes the adapter's contract and is
+therefore a decision for the lead rather than part of a bug fix. Until it is
+taken, mixing two runtimes in one dataset is **detected after the fact, not
+prevented**, and `runner/alpha_import.py` remains the one path that does refuse
+at its boundary.
+
+The same five fields gate bundle import in `runner/alpha_import.py`, which
+refuses an "incompatible model/runtime identity". The tuple is defined once in
+`runner/recording.py` so both paths read one rule rather than two that drift,
+following the same discipline the trace field sets use.
+
 ## Trace document
 
 The input format of the Lean design oracle, reproduced exactly. Field sets per
