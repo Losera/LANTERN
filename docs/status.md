@@ -1,13 +1,12 @@
 # Current status and handoff
 
-## Current checkpoint: cleanup approved for submission, November 28, 2026
+## Current checkpoint: cleanup merged, November 28, 2026
 
-The lead authorized the cleanup plan in this Codex session. Repository edits are
-on `cleanup/workflow-alignment`, based on `f95d1e1`, in
-`.worktrees/cleanup-workflow-alignment`. The lead reviewed and approved the LANTERN and deck diffs in this session.
-The approved implementation is committed as `e83a35d` (LANTERN) and `5c3641b`
-(deck). PR submission, CI and fresh exact-head verification come next. The
-original checkout and retained verification worktrees are preserved.
+The approved LANTERN cleanup landed in main as `9fd4135` through PR #90; the
+deck verification changes landed as `1fa8b70` through deck PR #7. Fresh Codex
+verification passed on both exact heads. LANTERN's three CI lanes passed, and
+the deck suite passed all 74 tests. The original checkout and retained
+verification worktrees are preserved.
 
 The next product action remains the frozen grading key decision in
 [issue 74](https://github.com/Losera/LANTERN/issues/74), coordinated with the
@@ -33,22 +32,24 @@ the unresolved enforcement decision. No proposed shape is approved here.
 
 The November 26 board reconciliation closed fourteen issues. Retention tags
 `archive/prompt-rendering-handoff` (`f22b89d`) and `archive/grader-draft-b`
-(`e5cf45d`) preserve the two drafts; their old remote branches were deleted.
-Current references use tags. Issue 67 stays open until those document edits land.
-The six merged task branches have not been deleted by this cleanup.
+(`e5cf45d`) preserve the two drafts; current references use those tags. Issue 67
+closed after the references landed. The six authorized merged task branches were
+deleted after each head was confirmed reachable from current main.
 
 The cleanup ports the frontend regression draft to shipped behavior, adds it to
 the Application CI lane with Node 22, and excludes nested `.worktrees` documents
 from documentation discovery. No frontend production behavior changes. Shared
 Codex skills remain in `.agents/skills/`; Claude's orient helper is separate.
-AGENTS section 14 permits requested and workflow-required artifacts and concise,
-useful chat formatting. Its global counterpart is a separate configuration edit.
+AGENTS section 14 and the global policy copy match. The installed LANTERN deck
+config includes the application, documentation, Alpha, CLI validation,
+local-demo, frontend, and whitespace checks; its `check --pr` passed after
+installation.
 
-At the start of cleanup, branch protection required the three existing CI lanes
-with strict checking and admin bypass enabled. Requiring `deck/verify` waits for
-a demonstrated exact-head status path. Issue 66 remains lead-operated; this
-session does not claim a live direct-push rejection test. Shared deck changes and
-global configuration are separate reviewable workstreams. Backend, receipt,
+Main protection now strictly requires the three CI lanes and `deck/verify`, with
+admin enforcement enabled. Automatic branch deletion after merge is enabled.
+The settings were read back from GitHub; no direct push was attempted. The deck
+review identified one nonblocking follow-up: `deck land` does not compare the
+base recorded at verification with the current PR base. Backend, receipt,
 oracle, tool and retention decisions remain backlog.
 
 ## Terminal interface direction reviewed: November 16, 2026
