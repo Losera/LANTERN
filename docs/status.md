@@ -80,6 +80,20 @@ alone, and `parsing.grade` remains a refusing seam because no frozen grading key
 exists. See the [measurement handoff](measurement-handoff.md) for
 non-negotiables, traps that have already cost time, and verification commands.
 
+## Terminal interface direction reviewed: November 16, 2026
+
+A design review compared the vault's standing terminal proposal with a
+harness-native alternative and recommends a third form, the streaming ledger.
+The review, the findings register, and the blockers are recorded in
+[terminal interface direction](interface-direction.md); the reviewed artifact is
+committed beside it.
+
+Nothing is approved and no code changed. Three blocking findings stand against the
+recommended form itself, the sharpest being that `runner/analysis.py` decides
+`Effect` from framing pairs alone, so the noise floor has no mechanical influence on
+the reported effect and cannot honestly be drawn as a gate. The review advances none
+of the four development gates and must not preempt the grading contract decision.
+
 ## Board reconciliation and three reviewed changes: November 9, 2026 UTC
 
 **Objective:** reconcile the issue board against the repository
@@ -153,14 +167,25 @@ formed and every unknown stayed honestly named. That is the same shape as
 `e5cf45d`: a change that leaves the lane green while the dataset stops meaning
 what it claims.
 
-The guard is in `recording.append_many`, the single chokepoint every dataset
-write passes through, so it also covers `alpha_import._record` and any later
-compute backend. Placing it there rather than in the command also left
-`runner/cli.py` untouched, which issue 16 assigns exclusively to Teammate B. The
-rule is not new: `alpha_import` already refused an incompatible model/runtime
-identity over five provenance fields, and that tuple now lives in
-`recording.IDENTITY` which `alpha_import` re-exports, so the two paths cannot
-drift into accepting what the other rejects. PR 80 proposes a matching
+**Superseded, 2026-11-27.** This paragraph originally reported the guard as
+living in `recording.append_many`, "the single chokepoint every dataset write
+passes through". PR 80 was reduced to detection only before it merged, and
+`append_many` deliberately does **not** refuse: three verification rounds showed
+that refusing at the write refuses *after* the model call that produced the
+record, so the attempt just made could no longer be recorded. That breaks the
+denominator rule, which sits in the same acceptance sentence of issue 16 as the
+one-identity requirement. See the "One dataset holds one model and runtime"
+section in [contracts](contracts.md) for the rule as it actually shipped, and
+[issue 88](https://github.com/Losera/LANTERN/issues/88) for the unresolved
+question of where a pre-inference gate belongs.
+
+What did ship is detection: `recording.dataset_identity` audits a file and names
+the physical lines and fields that disagree, the offline lane audits every
+retained dataset, and `recording.IDENTITY` is defined once and re-exported by
+`alpha_import` so the two paths read one rule rather than two that drift.
+`alpha_import` remains the only path that refuses at its boundary, which it can
+afford because an import has no inference to lose. `runner/cli.py` was left
+untouched, which issue 16 assigns exclusively to Teammate B. PR 80 proposes a matching
 "One dataset holds one model and runtime" section for
 [contracts](contracts.md); that section is not on `main` until the pull request
 merges.
