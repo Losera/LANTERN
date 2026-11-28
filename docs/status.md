@@ -1,11 +1,13 @@
 # Current status and handoff
 
-## Current checkpoint: cleanup in review, November 28, 2026
+## Current checkpoint: cleanup approved for submission, November 28, 2026
 
 The lead authorized the cleanup plan in this Codex session. Repository edits are
 on `cleanup/workflow-alignment`, based on `f95d1e1`, in
-`.worktrees/cleanup-workflow-alignment`. They await semantic review before commit
-or merge. The original checkout and retained verification worktrees are preserved.
+`.worktrees/cleanup-workflow-alignment`. The lead reviewed and approved the LANTERN and deck diffs in this session.
+The approved implementation is committed as `e83a35d` (LANTERN) and `5c3641b`
+(deck). PR submission, CI and fresh exact-head verification come next. The
+original checkout and retained verification worktrees are preserved.
 
 The next product action remains the frozen grading key decision in
 [issue 74](https://github.com/Losera/LANTERN/issues/74), coordinated with the
@@ -65,6 +67,13 @@ of the four development gates and must not preempt the grading contract decision
 
 ## Cleanup verification and handoff: November 28, 2026
 
+**Approval update, 2026-11-28.** The lead reviewed the two unchanged diffs and
+approved them. All seventeen repository verification commands and deck's 74
+offline tests passed again before commits `e83a35d` and `5c3641b`. The review stop
+and uncommitted-state descriptions below record the earlier handoff; they are
+superseded by this approval. Settings and global configuration remain unchanged
+pending PR integration and the live verification demonstrations.
+
 Human owner: Losera. Agent/session: Codex cleanup, stopped for semantic review
 when this handoff is delivered. Base: `f95d1e1`; all repository edits remain
 uncommitted on `cleanup/workflow-alignment`. The original checkout stays clean.
@@ -112,8 +121,9 @@ are unchanged. The proposed universal policy is byte-identical to this checkout'
 policy section, extracted by heading. Existing global and original repository
 policy copies were equal before editing.
 
-Still required: lead semantic review before substantive commits, then stack-aware
-PR submission, CI and fresh verification on the resulting exact heads. Demonstrate
+At the earlier review stop, semantic review was pending; it is now approved as
+recorded above. Still required: stack-aware PR submission, CI and fresh verification
+on the resulting exact heads. Demonstrate
 an actual Codex task-window Stop event and live exact-head status publication
 before requiring deck/verify. Settings and branch deletion remain unapplied; no
 live direct-push rejection was attempted. The lead operates issue 66. Re-read
