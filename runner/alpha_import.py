@@ -23,9 +23,11 @@ from runner.outcomes import Correctness, Outcome, classify
 from runner.unknown import UNKNOWN
 
 FORMAT = "lantern.alpha.batch"
-#: Re-exported from ``runner.recording`` rather than restated. Import and the
-#: dataset writer must refuse the same mismatches; two copies of this tuple
-#: would let one path accept what the other rejects.
+#: Re-exported from ``runner.recording`` rather than restated, so the two
+#: paths read one definition instead of two that drift. Note the asymmetry:
+#: this import path refuses a mismatch at its boundary, while the dataset
+#: writer deliberately does not -- refusing at an append would discard an
+#: attempt already made. Enforcement before inference is unresolved.
 IDENTITY = recording.IDENTITY
 SHA256 = re.compile(r"[0-9a-f]{64}")
 

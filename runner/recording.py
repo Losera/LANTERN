@@ -291,9 +291,10 @@ def dataset_identity(path: str | Path) -> tuple | None:
     that predates this check cannot pass silently. Line numbers are physical
     lines, matching every other error this module raises.
 
-    This is the full audit. It reads the whole file, so call it once per run --
-    ``cli.cmd_run`` does, before its first attempt -- rather than once per
-    append.
+    This is the full audit and it reads the whole file. Nothing on the write
+    path calls it: enforcement before inference is unresolved, so this detects
+    a mixed dataset rather than preventing one. The offline lane runs it over
+    every retained dataset.
     """
     path = Path(path)
     if not path.exists():
@@ -306,12 +307,21 @@ def dataset_identity(path: str | Path) -> tuple | None:
         incoming = _identity_of(record.get("provenance"))
         conflicts = identity_conflicts(claim, incoming)
         if conflicts:
-            established = origin[IDENTITY.index(conflicts[0])]
+            # Each field is attributed to the line that established it. Naming
+            # one line for all of them would credit a row with a value it
+            # never carried.
+            detail = "; ".join(
+                f"{name}: line {origin[IDENTITY.index(name)]} holds "
+                f"{_describe(claim, (name,)).split('=', 1)[1]}, line {number} "
+                f"holds {_describe(incoming, (name,)).split('=', 1)[1]}"
+                for name in conflicts
+            )
+            lines = sorted({origin[IDENTITY.index(name)] for name in conflicts}
+                           | {number})
             raise RecordError(
-                f"{path}: the records on lines {established} and {number} "
-                f"disagree on {', '.join(conflicts)}. Line {established} "
-                f"established {_describe(claim, conflicts)}; line {number} "
-                f"carries {_describe(incoming, conflicts)}"
+                f"{path}: records disagree on "
+                f"{', '.join(conflicts)} across lines "
+                f"{', '.join(str(line) for line in lines)}. {detail}"
             )
         for index, value in enumerate(incoming):
             if value is not None and claim[index] is None:

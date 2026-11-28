@@ -1122,8 +1122,28 @@ class CheckerTests(unittest.TestCase):
             with self.assertRaises(recording.RecordError) as caught:
                 recording.dataset_identity(path)
             message = str(caught.exception)
-            self.assertIn("lines 2 and 3", message)
-            self.assertNotIn("lines 1 and 3", message)
+            self.assertIn("line 2 holds 'one'", message)
+            self.assertIn("line 3 holds 'two'", message)
+            self.assertNotIn("line 1 holds", message)
+
+    def test_each_conflicting_field_names_its_own_origin(self):
+        """Attributing every field to one line credits a row with a value it
+        never carried."""
+        from runner import recording
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "attempts.jsonl"
+            path.write_text(
+                json.dumps({"provenance": {"model_id": "one"}}) + "\n"
+                + json.dumps({"provenance": {"harness_version": "v1"}}) + "\n"
+                + json.dumps({"provenance": {"model_id": "two",
+                                             "harness_version": "v2"}}) + "\n",
+                encoding="utf-8")
+            with self.assertRaises(recording.RecordError) as caught:
+                recording.dataset_identity(path)
+            message = str(caught.exception)
+            self.assertIn("model_id: line 1 holds 'one'", message)
+            self.assertIn("harness_version: line 2 holds 'v1'", message)
+            self.assertNotIn("line 1 holds 'v1'", message)
 
     def test_an_unobserved_identity_field_is_not_a_second_identity(self):
         """A failed attempt names no model, so it contradicts none.
