@@ -1092,7 +1092,7 @@ class CheckerTests(unittest.TestCase):
             with self.assertRaises(recording.RecordError) as caught:
                 recording.dataset_identity(path)
             self.assertIn("model_id", str(caught.exception))
-            self.assertIn("lines 1 and 2", str(caught.exception))
+            self.assertIn("lines 1, 2", str(caught.exception))
 
     def test_dataset_identity_reports_physical_line_numbers(self):
         """A reader sent to the wrong row cannot repair the right one."""
@@ -1107,7 +1107,7 @@ class CheckerTests(unittest.TestCase):
                 + "\n", encoding="utf-8")
             with self.assertRaises(recording.RecordError) as caught:
                 recording.dataset_identity(path)
-            self.assertIn("lines 2 and 4", str(caught.exception))
+            self.assertIn("lines 2, 4", str(caught.exception))
 
     def test_a_conflict_names_the_row_that_established_the_field(self):
         """The first contributing row is not the row that set the conflict."""
