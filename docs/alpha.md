@@ -91,6 +91,7 @@ budget is a proposal within the documented limit:
 ```bash
 #!/bin/bash
 #SBATCH -p alpha
+#SBATCH --account=rpicourse
 #SBATCH --reservation=binghamton_hackathon
 #SBATCH --gres=gpu:1g.10gb:1
 #SBATCH -c 1
@@ -110,7 +111,8 @@ sbatch alpha-smoke.sh
 squeue --me
 ```
 
-If account selection fails, the snapshot recommends confirming `-A rpicourse`.
+The example selects `rpicourse`, matching the reviewed scripts in `examples/`.
+If account selection fails, confirm the allocation with the operator before retrying.
 Cancel only your own job after checking its ID; no example cancellation is
 provided to paste accidentally. GPU work belongs in an allocation, not on the
 login host. Release an idle allocation rather than holding it for development.

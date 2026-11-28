@@ -1,5 +1,11 @@
 # Alpha batch implementation handoff
 
+**Superseded, 2026-11-28.** This is a retained implementation checkpoint.
+PR 44 integrated the coordinator; pending-work statements below describe that
+older checkout. Alpha access is no longer standing. Use the
+[batch operator guide](alpha-batch.md) for the reviewed workflow and
+[current status](status.md) for present gates. This record grants no active claim.
+
 Objective / human owner: implement the approved bounded Alpha workflow;
 Teammate A, lead/integrator. Issues: #10 readiness, #33 automation, #22 coordination.
 

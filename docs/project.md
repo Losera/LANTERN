@@ -16,6 +16,12 @@ approval to implement every proposal in the research notes.
 
 ## Approved responsibilities
 
+The diagram records the approved batch-first responsibility split from the
+bootstrap. It does not describe current access: Alpha access has ended, and the
+only retained experiment is the local ungraded pilot described in
+[README](../README.md#current-results). The Alpha coordinator remains implemented
+and gated. The backend-generalization issues are explicit backlog.
+
 ```mermaid
 flowchart LR
     D["Local development: students and harnesses"] --> R["Runner: conditions, checks, recording"]
@@ -61,8 +67,9 @@ than selecting dramatic examples.
 
 The lead must explicitly approve runtime language/frameworks, model/revision,
 environment setup, persistent case/result schemas, tool contracts, and major
-component changes before implementation. No database, collector service,
-container, model server, or UI framework is selected by this bootstrap.
+component changes before implementation. The bootstrap selected no database,
+collector service, container, model server, or UI framework. The implemented local path now uses the pinned Ollama model
+documented in README; this does not approve additional runtimes or environments.
 
 A fictional campus-transport packet and a neutral evidence-table correction are
 recommendations from the research, not approved fixtures or contracts. The team
@@ -70,8 +77,8 @@ must agree the rubric, relevant versus irrelevant cues, and case format before
 parallel product work. Evaluation counts follow measured latency, not the old
 shopping-demo timetable.
 
-No application migration is needed yet. Keep optional serving, tracing, and Pi
-subject integration out of the core until their separate gates pass. Any later
+This cleanup introduces no application migration. Keep optional serving, tracing,
+and Pi subject integration out of the core until their separate gates pass. Any later
 schema change needs an approved migration/rollback plan; no such schema is
 introduced here.
 
@@ -83,14 +90,16 @@ introduced here.
 | B | Andrew | Context, evidence, and evaluation review |
 | C | Kai | Contributor walkthrough and collaboration checks |
 
-All three slots are filled. The slot letter is the addressing scheme used on
-the board and in the `teammate-a`, `teammate-b`, and `teammate-c` labels; this
-table is the only place the mapping to a person needs to be written, so issue
+This roster records the original three filled slots; those standing slot
+assignments were retired in the November 26 board reconciliation. Historical
+issue bodies and the `teammate-a`, `teammate-b`, and `teammate-c` labels still
+use that addressing scheme. This table is the only place the mapping to a
+person needs to be written, so issue
 bodies may use the bare slot. A label still filters a slot and grants no
 ownership or edit authority.
 
 The lead also owns instructions, dependency/build files, and verification
-tooling. A filled slot is not a standing claim: the lead still records an
+tooling. A historical slot is not a standing claim: the lead still records an
 approved scope per issue before work starts.
 
 Each claimed issue has one accountable human owner. Record the agent session

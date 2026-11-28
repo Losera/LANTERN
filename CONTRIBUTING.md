@@ -200,13 +200,17 @@ Refresh issue context at launch, resume, scope change, review, and handoff. Post
 updates on start, meaningful progress, blocker, review, and stop. Surface a blocker
 after roughly 15 minutes with exact command/error and attempts made.
 
-The canonical skills are under `.agents/skills/`. In every harness you can say:
+The shared task and Alpha learning skills are under `.agents/skills/`. In every
+harness you can say:
 "Read `.agents/skills/lantern-task/SKILL.md` and follow it for this assigned task."
 For Alpha learning, explicitly read `.agents/skills/alpha-checkpoint/SKILL.md`.
 Codex documents project discovery and `$lantern-task`; Pi 0.81.1 documents
 `/skill:lantern-task`. Check discovery after trusting/restarting the project.
-Claude 2.1.241 can read the file explicitly; this repository does not install a
-second skill copy or assume newer Claude discovery. `CLAUDE.md` imports AGENTS.md.
+Claude can read those shared files explicitly. The separate
+`.claude/skills/orient/SKILL.md` provides a Claude-specific orientation helper;
+it is not a second copy of the shared task skill. `CLAUDE.md` imports AGENTS.md.
+Check discovery in the active harness rather than assuming all harnesses load
+the same directory. Skills apply AGENTS.md and do not own competing policy.
 
 Primary references: [Codex instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md),
 [Codex skills](https://learn.chatgpt.com/docs/build-skills),
@@ -217,6 +221,13 @@ Primary references: [Codex instructions](https://learn.chatgpt.com/docs/agent-co
 Current upstream docs may describe capabilities newer than installed versions.
 
 ## Inspect and verify
+
+For a lead-approved implementation claim, launch through `deck run` when deck is
+available. Confirm the installed hook is trusted and the task window emits gate
+events. A configured hook alone does not demonstrate execution. Stop-hook
+feedback is bounded; it is not a pre-push or merge barrier. Run the required
+checks explicitly and inspect CI on the exact PR head. Use `gh stack` for stacked
+submission under policy section 13; `deck pr` currently creates standalone PRs.
 
 Use terminal Git commands with any harness; you do not need a special diff UI.
 Pi's installed reference supports `!git diff`, but ordinary terminal Git is the

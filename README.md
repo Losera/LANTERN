@@ -206,7 +206,9 @@ The GPU path is separate and human-operated: see the
 which freeze inputs, submit a reviewed job, and recover an interrupted run without
 resubmitting it. It requires an approved allocation and an approved experiment,
 and the [Alpha constraints](docs/alpha.md) record what the allocation does and
-does not provide. No offline check executes a model, and no agent submits a job.
+does not provide. Alpha access is no longer standing; these remain retained
+operator instructions.
+No offline check executes a model, and no agent submits a job.
 
 ## Run the checks
 
@@ -221,6 +223,9 @@ python3 tools/check_bootstrap.py
 git diff --check
 ```
 
+CI also runs `node tools/test_frontend.cjs` with Node 22 for the shipped loader
+and record labels. It needs no packages and drives no real browser.
+
 The same work runs in CI as three jobs: the application lane, the documentation
 and whitespace lane, and the Alpha offline suites, which use fake SSH, SCP, and
 Slurm against synthetic fixtures.
@@ -229,7 +234,9 @@ The documentation checker covers inline Markdown links and URL autolinks;
 reference-style or HTML links must be converted to that subset. It checks the
 Markdown that Git tracks and lists anything untracked as `SKIPPED`, so a scratch
 note in the tree cannot fail the lane and a new document cannot pass it
-unchecked: `git add` the document to include it. Both checkers are offline and
+unchecked: `git add` the document to include it. Nested `.worktrees/` copies are
+excluded from discovery. This lane checks links and structure, not compliance
+with the output discipline in AGENTS.md. Both checkers are offline and
 never execute shell examples.
 
 The application lane establishes that modules import, that the renderer is
@@ -365,11 +372,15 @@ give a short briefing: project, branch, working-tree state, recent work, checks
 already run, uncertainty, and next action. Separate harnesses share neither live
 memory nor automatic issue updates.
 
-Two optional [development skills](docs/research.md#development-skills) guide task
+Optional [development skills](docs/research.md#development-skills) guide task
 handoffs and Alpha readiness checkpoints. They are repository instructions, not
 product runtime dependencies.
 
 ## Documentation map
+
+This map is selective. Current approved decisions and verification records live
+in `docs/`; GitHub Issues own live task state. The research vault retains sources
+and historical alternatives under the boundary in [research](docs/research.md#what-belongs-where).
 
 1. [Agent instructions and engineering policy](AGENTS.md).
 2. [Project brief, decisions, and architecture boundaries](docs/project.md).

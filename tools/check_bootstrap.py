@@ -151,7 +151,7 @@ def check(root: Path, *, layout: bool = True
     tracked = tracked_markdown(root)
     skipped: list[str] = []
     for path in sorted(root.rglob("*.md")):
-        if any(part in {".git", "node_modules", ".venv"}
+        if any(part in {".git", ".worktrees", "node_modules", ".venv"}
                for part in path.relative_to(root).parts):
             continue
         relative = path.relative_to(root)
@@ -256,8 +256,8 @@ def check(root: Path, *, layout: bool = True
                 errors.append("docs/research.md: missing source attribution metadata")
         policy = documents.get(root / "AGENTS.md", ("", ""))[0]
         sections = re.findall(r"^## (\d+)\.", policy, re.MULTILINE)
-        if sections != [str(number) for number in range(1, 14)]:
-            errors.append("AGENTS.md: require the 13 numbered engineering policy sections")
+        if sections != [str(number) for number in range(1, 15)]:
+            errors.append("AGENTS.md: require the 14 numbered engineering policy sections")
         bridge = root / "CLAUDE.md"
         if bridge in documents and documents[bridge][0].strip() != "@AGENTS.md":
             errors.append("CLAUDE.md: require only the canonical @AGENTS.md import")
@@ -315,6 +315,39 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(skipped, ["scratch.md"])
         self.assertEqual(counts["untracked Markdown skipped"], 1)
         self.assertEqual(counts["documents"], 1)
+
+    def test_nested_worktrees_are_not_repository_documents(self):
+        """Ignore verifier copies without hiding real drafts or tracked errors."""
+        env = self.git_repo()
+        self.write("README.md", "Residual [[wiki link]] here\n")
+        self.write("scratch.md", "A draft\n")
+        self.write(".worktrees/verify-pr-1/README.md", "<<<<<<< HEAD\n")
+        self.write(".worktrees/verify-pr-1/docs/broken.md", "[[broken]]\n")
+        self.add(env, "README.md")
+        errors, _, counts, skipped = check(self.root, layout=False)
+        self.assertEqual(skipped, ["scratch.md"])
+        self.assertEqual(counts["documents"], 1)
+        self.assertEqual(counts["untracked Markdown skipped"], 1)
+        self.assertTrue(any("README.md" in e and "residual Obsidian link" in e
+                            for e in errors), errors)
+        self.assertFalse(any(".worktrees" in e for e in errors), errors)
+
+    def test_policy_requires_all_fourteen_sections(self):
+        policy = "\n".join(f"## {n}. Rule" for n in range(1, 15))
+        self.write("AGENTS.md", policy)
+        errors = self.errors(layout=True)
+        self.assertFalse(any("numbered engineering policy" in e for e in errors))
+        self.write("AGENTS.md", policy.replace("## 14. Rule", ""))
+        self.assertTrue(any("14 numbered engineering policy" in e
+                            for e in self.errors(layout=True)))
+
+    def test_exported_tree_also_ignores_nested_worktrees(self):
+        self.write("README.md", "# Fine\n")
+        self.write(".worktrees/verify-pr-1/README.md", "<<<<<<< HEAD\n")
+        errors, _, counts, skipped = check(self.root, layout=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(counts["documents"], 1)
+        self.assertEqual(skipped, [])
 
     def test_conflict_markers_fail_the_lane(self):
         """`806deea` committed markers into docs/evaluation.md and this lane passed."""

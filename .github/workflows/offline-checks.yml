@@ -28,6 +28,14 @@ jobs:
       - name: Check application skeleton
         run: python3 tools/check_app.py
 
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Check frontend loading and labels offline
+        run: node tools/test_frontend.cjs
+
   documentation:
     name: Documentation lane and diff whitespace
     runs-on: ubuntu-latest

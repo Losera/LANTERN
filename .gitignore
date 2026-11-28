@@ -2,6 +2,7 @@
 # repository root; nothing here is a build product worth keeping.
 __pycache__/
 *.py[cod]
+/.worktrees/
 
 # Generated check reports (tools/check_app.py --report). Evidence belongs in
 # docs/status.md and in the pull request, not in an untracked JSON file that

@@ -1,5 +1,12 @@
 # Handoff: the first real measurement
 
+**Superseded, 2026-11-28.** This is the November 8 pre-pilot handoff, retained
+as history. The resumable local command and retained ungraded pilot have landed.
+Use [current status](status.md), [README](../README.md#current-results), and
+[issue 74](https://github.com/Losera/LANTERN/issues/74) for current work.
+The grading signature, key location and ordering proposed below are not an
+approved contract; issue 74 must settle them before issue 89 is implemented.
+
 Dated November 8, 2026 UTC. Written for whoever continues this — Codex, another
 Claude session, or a teammate — because the session that did the work may stop
 on usage limits before the run happens. Prefer this file and Git over
@@ -34,8 +41,9 @@ Landed this session, newest first:
 | 44 | resumable Alpha batch workflow, merged and deliberately inert |
 
 Closed as superseded by 49: PRs 45 and 48. B's grader draft is preserved on
-`wip/grader-draft-b`. Kai's renderer handoff is preserved on
-`feat/prompt-rendering-handoff`; its response contract was adopted into `main`.
+tag `archive/grader-draft-b` (`e5cf45d`). Kai's renderer handoff is preserved on
+tag `archive/prompt-rendering-handoff` (`f22b89d`); its response contract was
+adopted into `main`.
 
 ## What works, demonstrated
 
