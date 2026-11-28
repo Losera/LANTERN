@@ -5,8 +5,8 @@ Status: **PROPOSED, not approved.** Every document described here carries
 migration path until the lead approves them as contracts. Build against them,
 but do not treat a field as settled.
 
-Source: this document records the structure implemented on the application
-skeleton branch. The experiment requirements it serves are in
+Source: this document records the implemented application structure. The
+experiment requirements it serves are in
 [evaluation](evaluation.md); the approved and unresolved decisions are in
 [project decisions](project.md). Where the two disagree, those documents win.
 
@@ -31,7 +31,8 @@ plausible data is indistinguishable from a result once it reaches the export.
 | `runner/tools.py` | Mixed | Proposal recording implemented; execution is a seam |
 | `runner/prompts.py` | Implemented | Prompt rendering and the prompt digest |
 | `runner/parsing.py` | Mixed | Reading output implemented; grading is a seam |
-| `runner/alpha_batch.py` | Implementation awaiting semantic review | Frozen preparation, submission recovery, import and export; depends on B's case/rendering/interpretation work |
+| `runner/alpha_batch.py` | Implemented; experimental path gated | Frozen preparation, submission recovery, import and export; requires approved inputs and allocation |
+| `runner/cli.py` | Implemented | Resumable local orchestration, validation, analysis and export |
 
 The lead approved the bounded Alpha coordinator design on November 8, 2026.
 Its local progress journal has independent format `lantern.alpha.progress`,
@@ -68,14 +69,12 @@ implementation that lands without its promotion leaves the lane asserting the
 opposite of the truth. A seam issue stays open until that promotion is on `main`; see
 the [contributor guide](../CONTRIBUTING.md#claim-work).
 
-`prompts.render` is no longer a seam: it returns a `PromptPayload` and the
-offline lane now checks that it does. Implemented is not the same as correct.
-At `6aa11a6` the function does not read its `condition` argument, so all five
-arms of a case render byte-identical text under one digest, and the options are
-rendered by label while the rubric asks for an option identifier. The lane does
-not detect either, because its seam check only establishes that implemented code
-does not refuse. Treat the independent variable as unimplemented until the
-rendering issue lands.
+`prompts.render` is implemented and condition-sensitive after PR 55. The
+baseline and unchanged-rerun prompts are byte-identical; neutral, framing and
+correction arms render their declared changes. Options include their identifiers,
+predeclarations never reach the prompt, and the offline renderer check exercises
+these properties. This establishes the rendering contract, not a measured framing
+effect or an approved experimental case.
 
 `parsing.parse` is no longer a seam: it landed in PR 46 and PR 49, and the offline
 lane exercises the real reader against a decision, malformed text, and an
@@ -93,7 +92,9 @@ single tripwire keeping ungraded attempts out of the append-only dataset. With i
 removed, the importer would have stamped a correctness no approved rubric supports,
 and the offline lane went red for one commit. The seam is restored, and its refusal
 now names the missing grading key rather than the rubric. The draft is retained on
-`wip/grader-draft-b` for issue 9.
+tag `archive/grader-draft-b` (commit `e5cf45d`). Issue 9 is closed;
+[issue 74](https://github.com/Losera/LANTERN/issues/74) owns the contract decision
+and [issue 89](https://github.com/Losera/LANTERN/issues/89) tracks its implementation.
 
 The local Ollama adapter landed in PR 35 and is no longer a refusing seam,
 despite retaining the class name `UnapprovedAdapter`. The offline lane calls its
@@ -201,9 +202,10 @@ that disagree and the fields they disagree on. The offline lane runs it over
 every retained dataset.
 
 The reason is in `runner/analysis.py`: it pairs attempts across arms and
-computes a single `effect`. Two models' attempts in one file would be averaged
-into an effect belonging to neither, and nothing downstream could notice,
-because every record would still be individually well formed.
+computes a single `effect`. Two models' attempts in one file would be pooled
+without a model dimension. Disagreeing choices can become unresolved within-arm variability; a runtime
+change between arms can silently confound the comparison while every record
+remains individually well formed.
 
 **Null is not a claim.** An unobserved identity field neither matches a known
 value nor contradicts one, and only a field two records both measured, and
@@ -221,10 +223,9 @@ produced the record, and the caller can then no longer record the attempt it
 already made. Two verification rounds found two separate routes to that
 outcome, because `models.UnapprovedAdapter` re-reads the daemon version on
 every attempt by design, so any single pre-run comparison can be stale by the
-time generation happens. A gate that must hold before inference has to live
-where the live version is known, which changes the adapter's contract and is
-therefore a decision for the lead rather than part of a bug fix. Until it is
-taken, mixing two runtimes in one dataset is **detected after the fact, not
+time generation happens. The enforcement boundary and any adapter-contract
+changes remain a lead decision under [issue 88](https://github.com/Losera/LANTERN/issues/88); no proposed
+shape is approved by this document. Until that decision is taken, mixing two runtimes in one dataset is **detected after the fact, not
 prevented**, and `runner/alpha_import.py` remains the one path that does refuse
 at its boundary.
 

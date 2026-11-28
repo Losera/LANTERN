@@ -1,84 +1,55 @@
 # Current status and handoff
 
-## Next session: decide the grading key contract
+## Current checkpoint: cleanup approved for submission, November 28, 2026
 
-The first action is a decision, not code:
-[issue 74](https://github.com/Losera/LANTERN/issues/74), how an approved frozen
-grading key reaches `parsing.grade`. It is the first item of the
-`Sprint 1 — grading contract and first graded measurement` milestone, and
-`grade(decision, case)` currently has no parameter through which a key could
-reach it, so the contract precedes any implementation. Behind it sit
-[issue 76](https://github.com/Losera/LANTERN/issues/76), an approved
-non-fictional case with a declared held-out split, and
-[issue 84](https://github.com/Losera/LANTERN/issues/84), the first graded
-measurement. Those three are the sprint; everything else open is explicit
-backlog.
+The lead authorized the cleanup plan in this Codex session. Repository edits are
+on `cleanup/workflow-alignment`, based on `f95d1e1`, in
+`.worktrees/cleanup-workflow-alignment`. The lead reviewed and approved the LANTERN and deck diffs in this session.
+The approved implementation is committed as `e83a35d` (LANTERN) and `5c3641b`
+(deck). PR submission, CI and fresh exact-head verification come next. The
+original checkout and retained verification worktrees are preserved.
 
-The compute-agnostic overlap this section previously named as the first action
-is resolved. Issue 17 was closed on November 26, 2026 as superseded by
-[issue 68](https://github.com/Losera/LANTERN/issues/68), which replaces the
-closed `ExecutionSite` enum rather than extending it, and
-[issue 70](https://github.com/Losera/LANTERN/issues/70), which implements a
-backend behind it. Issues 69 and 70 are therefore no longer blocked by a second
-writer on one decision. They remain backlog for this sprint by choice, not by
-obstruction.
-
-**Alpha cluster access is no longer standing.** The experiment is not blocked by
-that, because Alpha never produced a decision: its four retained bundles are a
-smoke test, an environment inventory, a `GPU inference ready.` generation, and a
-capacity diagnostic, and no `option_id` appears in any of them. Losing Alpha
-costs scale, not the experiment. Issues 10, 33 and 37 were closed on
-November 26, 2026 for that reason; the retained bundles stay valid as dated
-observations and must never be presented as current capability.
-
-The board was reconciled on November 26, 2026 under
-[issue 65](https://github.com/Losera/LANTERN/issues/65). Fourteen issues closed,
-each with a comment naming the merge commit, PR, or command that justified it:
-8, 18, 27, 33 and 19 as completed; 9, 11, 17, 21 and 37 as superseded by a
-better-framed issue; 2, 3, 22 and 10 as obsolete. Two retention branches were
-archived as tags before deletion - `archive/prompt-rendering-handoff`
-(`f22b89d`, which no branch held and nothing else made reachable) and
-`archive/grader-draft-b` (`e5cf45d`). The `teammate-a/b/c` slot assignments were
-retired while the labels and the claim process in
-[CONTRIBUTING](../CONTRIBUTING.md) were deliberately left intact.
-
-Open pull requests, and one warning. PR 78 merged as `43759e3`. PRs 79, 81, 82
-and 83 are documentation, retention, or tooling. **PR 80 must not merge in its
-current form.** Its guard refuses at the write boundary, after the model call,
-and `RecordError` subclasses `ValueError`, which `cmd_run` already catches around
-`append` - so a run whose provenance is honestly unmeasured aborts with the
-attempted record unwritten. In the PR 80 verification round a run with the Ollama
-daemon down recorded 0 of 5 attempts on that branch against 5 of 5 on `main`; the
-mechanism was confirmed by reading `recording.py:49` and `cli.py:338`, the counts
-were measured by that round rather than reproduced here. That is the denominator rule
-in [evaluation](evaluation.md), and it is the same acceptance sentence of
-issue 16 that the PR set out to satisfy.
-
-One repository gap is still open: `main` requires three status checks but has
-`enforce_admins` false, so an admin push can still bypass CI, which is how
-`e5cf45d` landed unreviewed. That is
-[issue 66](https://github.com/Losera/LANTERN/issues/66) and it needs a
-configuration change, not code.
-
-A real measurement now exists, and the earlier statement here that every attempt
-record was synthetic is superseded. The retained local pilot at
-`evidence/local/pilot-2026-11-08/` holds 20 attempts with `synthetic_records: 0`
-and `all_records_synthetic: false`, across five arms and four repetitions, and
-reports `effect: none_measured`. `runner/cli.py` has a `run` command and
-produced it, so issue 16's orchestration blocker is also superseded; what remains
-open on issue 16 is named in the handoff below.
-
-That pilot is one case, so it is a valid mechanical null result and **not** a
-measurement of framing sensitivity: [evaluation](evaluation.md) is explicit that
-repeated runs of one case are not independent new cases. Expanding the case set
-and declaring a held-out split is
+The next product action remains the frozen grading key decision in
+[issue 74](https://github.com/Losera/LANTERN/issues/74), coordinated with the
+case vocabulary, cue inventory and held-out split in
 [issue 76](https://github.com/Losera/LANTERN/issues/76).
+[Issue 89](https://github.com/Losera/LANTERN/issues/89) now tracks the missing
+grading implementation and checker promotion after contract approval.
+[Issue 84](https://github.com/Losera/LANTERN/issues/84) requires both that
+implementation and the approved case work. Closing issue 9 did not implement
+`parsing.grade`. Both grading and tool execution still refuse.
 
-Grading is still out of scope and correctness is still `unknown` for every
-record: `runner/analysis.py` derives the framing effect from option choices
-alone, and `parsing.grade` remains a refusing seam because no frozen grading key
-exists. See the [measurement handoff](measurement-handoff.md) for
-non-negotiables, traps that have already cost time, and verification commands.
+The retained local pilot at `evidence/local/pilot-2026-11-08/` contains 20
+non-synthetic attempts, five arms and four repetitions of one fictional case.
+Every arm chose `route-west`; effect is `none_measured` and correctness remains
+`unknown`. This demonstrates the local pipeline and accounting, not a graded
+result or a framing-sensitivity claim. Alpha access is no longer standing; its
+four retained bundles are historical observations, not experiment decisions.
+
+PRs 78-83 are merged. PR 80 shipped dataset identity detection and physical-line
+diagnostics, not a write-time refusal. The old refusal could lose an attempt
+after inference. [Issue 88](https://github.com/Losera/LANTERN/issues/88) retains
+the unresolved enforcement decision. No proposed shape is approved here.
+
+The November 26 board reconciliation closed fourteen issues. Retention tags
+`archive/prompt-rendering-handoff` (`f22b89d`) and `archive/grader-draft-b`
+(`e5cf45d`) preserve the two drafts; their old remote branches were deleted.
+Current references use tags. Issue 67 stays open until those document edits land.
+The six merged task branches have not been deleted by this cleanup.
+
+The cleanup ports the frontend regression draft to shipped behavior, adds it to
+the Application CI lane with Node 22, and excludes nested `.worktrees` documents
+from documentation discovery. No frontend production behavior changes. Shared
+Codex skills remain in `.agents/skills/`; Claude's orient helper is separate.
+AGENTS section 14 permits requested and workflow-required artifacts and concise,
+useful chat formatting. Its global counterpart is a separate configuration edit.
+
+At the start of cleanup, branch protection required the three existing CI lanes
+with strict checking and admin bypass enabled. Requiring `deck/verify` waits for
+a demonstrated exact-head status path. Issue 66 remains lead-operated; this
+session does not claim a live direct-push rejection test. Shared deck changes and
+global configuration are separate reviewable workstreams. Backend, receipt,
+oracle, tool and retention decisions remain backlog.
 
 ## Terminal interface direction reviewed: November 16, 2026
 
@@ -93,6 +64,78 @@ recommended form itself, the sharpest being that `runner/analysis.py` decides
 `Effect` from framing pairs alone, so the noise floor has no mechanical influence on
 the reported effect and cannot honestly be drawn as a gate. The review advances none
 of the four development gates and must not preempt the grading contract decision.
+
+## Cleanup verification and handoff: November 28, 2026
+
+**Approval update, 2026-11-28.** The lead reviewed the two unchanged diffs and
+approved them. All seventeen repository verification commands and deck's 74
+offline tests passed again before commits `e83a35d` and `5c3641b`. The review stop
+and uncommitted-state descriptions below record the earlier handoff; they are
+superseded by this approval. Settings and global configuration remain unchanged
+pending PR integration and the live verification demonstrations.
+
+Human owner: Losera. Agent/session: Codex cleanup, stopped for semantic review
+when this handoff is delivered. Base: `f95d1e1`; all repository edits remain
+uncommitted on `cleanup/workflow-alignment`. The original checkout stays clean.
+
+Completed repository work: current/historical documentation boundaries, archive
+references, the Alpha account example, preserved shared skills, policy section
+14, worktree scan exclusions and their regression tests, and the frontend test
+port with Node 22 in the existing Application CI lane. No production frontend,
+runner behavior, schema, fixture, retained evidence or export bytes changed.
+
+Verification ran in this worktree: application self-tests (32), documentation
+self-tests (18), both lanes, case validation, local-demo tests (6), frontend tests
+(11), all six Alpha offline suites, working/index/committed-range whitespace
+checks, and byte-diff checks on retained evidence, fixtures, exports and frontend
+production files. Every command exited 0. The committed-range check is a baseline
+check until a reviewed commit exists; the working diff was checked separately.
+The patched scanner was also run against the original checkout's actual nested
+worktrees: no skipped documents and no structural errors.
+
+Board changes applied under the lead's instruction: all nineteen original open
+issue bodies reconciled with their original records retained; issue 89 added to
+Sprint 1; 86 closed on merged diagnostic tests; 16 closed as superseded after its
+remaining invariant was copied to 88; 65 closed after the per-issue audit. Issues
+67, 85 and 87 remain open pending merged cleanup changes. Issue 66 remains open.
+No old writer grant was transferred by closure.
+
+Shared deck edits are isolated on `fix/verification-evidence` in the durable
+`.worktrees/deck-verification-evidence` checkout, based on `e4a4b4f`. Its 74 offline
+tests passed: unique per-attempt logs and legacy preservation, pinned refs,
+process/check/status failures, failure-counter reset and worktree project lookup.
+The proposed full LANTERN deck configuration also passed fast and PR checks
+against this cleanup checkout. Direct invocation of the installed Codex Stop-hook
+command in an isolated failing fixture returned `decision: block` and emitted a
+failing gate event. This is command-level evidence, not an observed automatic
+Codex lifecycle event. The installed hook has recorded trust entries.
+The installed deck remains on its unchanged main checkout. The first attempted
+worktree move crossed filesystems and failed without moving it; it was then
+copied and its Git registration repaired. The temporary source was retained with
+its old Git pointer disabled.
+
+Global policy, expanded deck configuration, current settings and reversible
+required-check payloads are prepared in the local ignored directory
+`reports/workflow-review/`. The installed global policy and deck configuration
+are unchanged. The proposed universal policy is byte-identical to this checkout's
+policy section, extracted by heading. Existing global and original repository
+policy copies were equal before editing.
+
+At the earlier review stop, semantic review was pending; it is now approved as
+recorded above. Still required: stack-aware PR submission, CI and fresh verification
+on the resulting exact heads. Demonstrate
+an actual Codex task-window Stop event and live exact-head status publication
+before requiring deck/verify. Settings and branch deletion remain unapplied; no
+live direct-push rejection was attempted. The lead operates issue 66. Re-read
+settings and branch tips before applying the prepared changes. No model or Alpha
+job was run, and no grading contract or product architecture was selected.
+
+## Historical checkpoints
+
+**Superseded, 2026-11-28.** Sections below retain their original checkout states,
+proposals and verification output. Pending PRs, writer assignments and removed
+guards in these records are not current instructions. Use the checkpoint above
+and live issues; do not treat an old passing command as a check run this session.
 
 ## Board reconciliation and three reviewed changes: November 9, 2026 UTC
 
@@ -367,8 +410,8 @@ is recorded as the open question for issue 9.
 | Whitespace | Passed | `git diff --check` clean |
 | CI at the merged head | Passed | [Run 42483044032](https://github.com/Losera/LANTERN/actions/runs/42483044032): application, documentation/whitespace and Alpha helper lanes all green at `f0324ec` |
 | Grading correctness | Not established | No frozen key exists; the seam refuses rather than grades |
-| Renderer condition-sensitivity | Still broken | `prompts.render` ignores its `condition`; unchanged by this branch |
-| `docs/evaluation.md` conflict markers | Still present | Lines 44-57 from `806deea`; a separate repair |
+| Renderer condition-sensitivity | Broken at this checkpoint; repaired by PR 55 | `prompts.render` ignores its `condition`; unchanged by this branch |
+| `docs/evaluation.md` conflict markers | Present at this checkpoint; repaired by PR 51 | Lines 44-57 from `806deea`; a separate repair |
 
 These lanes establish that the skeleton coheres and the seam refuses again. They
 establish nothing about Alpha connectivity, model behaviour, rubric correctness,
@@ -444,6 +487,10 @@ or tool contract is selected. See [approved and unresolved decisions](project.md
 
 ## Verification record
 
+**Superseded, 2026-11-28.** Historical checkpoint; the current section above
+and live issues own the next action. Earlier claims and verification results are
+retained with their original context.
+
 This table retains implementation-session evidence. The
 [PR verification record](https://github.com/Losera/LANTERN/pull/4) also records
 offline checker, skill validation, and whitespace checks at committed head
@@ -518,6 +565,10 @@ module coherence, seam refusal, the counting rules, export/page agreement, and
 an offline frontend. They establish nothing about the experiment's conclusions.
 
 ## First bounded work and ownership
+
+**Superseded, 2026-11-28.** Historical checkpoint; the current section above
+and live issues own the next action. Earlier claims and verification results are
+retained with their original context.
 
 Teammate A is the lead/integrator and owns integration, instructions,
 project/status decisions, shared contracts, skills, and check tooling.
@@ -604,6 +655,10 @@ misclassify valid choices.
 
 ## Next actions and unresolved gates
 
+**Superseded, 2026-11-28.** Historical checkpoint; the current section above
+and live issues own the next action. Earlier claims and verification results are
+retained with their original context.
+
 The bootstrap no longer awaits its original commit, publication, or merge.
 The lead can close issue 1 and agree actual owners and claims for issues 2 and 3.
 The remaining acceptance work is source review, the beginner
@@ -649,6 +704,10 @@ replace. The semantic diff was inspected. No runtime or behavioral acceptance
 checks were added or performed.
 
 ## Teammate ownership implementation handoff
+
+**Superseded, 2026-11-28.** Historical checkpoint; the current section above
+and live issues own the next action. Earlier claims and verification results are
+retained with their original context.
 
 This is the dated preparation checkpoint before commit and rollout. Check Git
 and live issues for later publication, migration, or session changes.

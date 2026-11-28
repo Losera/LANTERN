@@ -3,8 +3,9 @@
 Read [README](README.md), then [project decisions](docs/project.md),
 [current status](docs/status.md), and [CONTRIBUTING](CONTRIBUTING.md). Read the
 Alpha and evaluation references only as the task requires. Run the orientation
-commands in README before substantive work. This repository contains bootstrap
-materials; there are no application tests yet.
+commands in README before substantive work. The repository contains a
+standard-library Python runner, a static evidence view, and offline application, documentation, and Alpha helper tests. The
+frontend regression suite uses Node without package dependencies.
 
 The Universal Engineering Policy below is supplied by the project lead and is
 the canonical repository copy. Skills and other documents must not weaken it.
@@ -261,3 +262,14 @@ does not belong to a stack. State that exception before creating the PR.
 
 Do not convert existing PRs into a stack, change their bases, or restack them
 without first inspecting the current branch and PR topology.
+
+## 14. Output and artifact discipline
+
+Create persistent files only when requested or required by the authorized task
+or an applicable workflow. Keep chat output concise and use formatting when it
+improves understanding. Required handoffs and verification records are permitted;
+this does not authorize unrelated documents or routine status-file churn.
+
+A section 11 handoff, a dated docs/status.md record required by the current task,
+and a document explicitly requested by the human are solicited artifacts. Prefer
+existing destinations and avoid creating a second account of the same state.
