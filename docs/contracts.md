@@ -60,8 +60,17 @@ The seams and what each one waits on:
 
 | Seam | Blocked on |
 | --- | --- |
-| `parsing.grade` | A frozen grading key for every rubric requirement |
+| `parsing.grade` | An approved key under the decided [grading key contract](grading-key.md) |
 | `tools.ToolRegistry.execute` | Tool contract, result format, identifier scheme |
+
+`parsing.grade`'s blocker changed on December 2, 2026. The contract it waited on is
+decided and recorded in [the grading key contract](grading-key.md): a per-case
+`lantern.grading.key` JSON document at `fixtures/keys/<case-id>.key.json` with its
+own approval record, reaching the grader as an explicit third parameter, with human
+verdicts in a `lantern.grading.workrecord` document under
+`evidence/grading/<case-id>/`. Both formats are `schema_version: 0` and unstable
+under the status above. The seam still refuses: no key is approved, and the
+implementation and promotion are issue 89.
 
 Promoting a seam is a separate, lead-applied change to `tools/check_app.py`: its
 `check_seams` asserts that a seam refuses and that implemented code does not, so an

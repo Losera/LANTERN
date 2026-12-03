@@ -128,7 +128,7 @@ exercised by the offline lane.
 ```text
 runner/      experiment runner: implemented parts and declared seams
 frontend/    static evidence view; reads frontend/data/export.json
-fixtures/    an example case and clearly labelled synthetic attempts
+fixtures/    an example case, an unapproved draft grading key, and clearly labelled synthetic attempts
 tools/       offline checkers and Alpha helper test suites
 examples/    reviewed Slurm job scripts and diagnostics
 evidence/    retained output from runs that cannot be reproduced on demand
@@ -386,13 +386,14 @@ and historical alternatives under the boundary in [research](docs/research.md#wh
 2. [Project brief, decisions, and architecture boundaries](docs/project.md).
 3. [Proposed formats and module boundaries](docs/contracts.md).
 4. [Evaluation methods and evidence requirements](docs/evaluation.md).
-5. [Alpha constraints and readiness gates](docs/alpha.md).
-6. [Frozen Alpha batches and recovery](docs/alpha-batch.md).
-7. [Research summary, attribution, and pinned sources](docs/research.md).
-8. [Current status and handoff](docs/status.md).
-9. [Handoff for the first real measurement](docs/measurement-handoff.md).
-10. [Terminal interface direction and its findings register](docs/interface-direction.md).
-11. [Contributor walkthrough](CONTRIBUTING.md).
+5. [The frozen grading key contract](docs/grading-key.md).
+6. [Alpha constraints and readiness gates](docs/alpha.md).
+7. [Frozen Alpha batches and recovery](docs/alpha-batch.md).
+8. [Research summary, attribution, and pinned sources](docs/research.md).
+9. [Current status and handoff](docs/status.md).
+10. [Handoff for the first real measurement](docs/measurement-handoff.md).
+11. [Terminal interface direction and its findings register](docs/interface-direction.md).
+12. [Contributor walkthrough](CONTRIBUTING.md).
 
 ## License and attribution
 

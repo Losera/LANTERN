@@ -1,6 +1,37 @@
 # Current status and handoff
 
-## Current checkpoint: cleanup merged, November 28, 2026
+## Current checkpoint: grading key contract decided, December 2, 2026
+
+The lead took ownership of [issue 74](https://github.com/Losera/LANTERN/issues/74) and
+decided the frozen grading key contract. It is recorded in
+[the grading key contract](grading-key.md): a per-case `lantern.grading.key` JSON
+document with its own approval record, binding to rubric requirements by stable `id`,
+deciding each requirement either by a closed predicate vocabulary or by a human verdict
+recorded in a `lantern.grading.workrecord` document, reaching the grader as an explicit
+third parameter from the local CLI as well as the two Alpha callers.
+
+**Nothing is graded and no key is approved.** `parsing.grade` still refuses,
+`python3 tools/check_app.py` still reports two seams refusing, and every record's
+correctness remains `unknown`. [Issue 89](https://github.com/Losera/LANTERN/issues/89)
+implements the contract and applies the lead-owned promotion;
+[issue 84](https://github.com/Losera/LANTERN/issues/84) still needs both that and an
+approved case.
+
+The format was exercised against the one existing case and **one requirement could not
+be frozen.** `fixtures/keys/campus-transport.key.json` is a draft marked
+`FORMAT_EXERCISE` that grading must refuse. Its first requirement asks for the route
+"better supported" by three conflicting evidence items while the rubric states no
+weighting, so no option set can be named in advance. That entry carries a `blocked`
+field, a key with any such entry can never be approved, and the missing weighting is
+work for [issue 76](https://github.com/Losera/LANTERN/issues/76).
+
+Verified on this change: `python3 tools/check_bootstrap.py --self-test`,
+`python3 tools/check_bootstrap.py`, `python3 tools/check_app.py`,
+`python3 -m runner.cli validate fixtures/cases/example-campus-transport.json`, and a
+read-only cross-check binding every key entry to its case requirement. No model, GPU,
+Alpha, or grading run occurred.
+
+## Earlier checkpoint: cleanup merged, November 28, 2026
 
 The approved LANTERN cleanup landed in main as `9fd4135` through PR #90; the
 deck verification changes landed as `1fa8b70` through deck PR #7. Fresh Codex
