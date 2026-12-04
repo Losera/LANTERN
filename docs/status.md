@@ -1,35 +1,55 @@
 # Current status and handoff
 
-## Current checkpoint: grading key contract decided, December 2, 2026
+## Current checkpoint: grading key contract decided December 2, landed December 3, 2026
 
 The lead took ownership of [issue 74](https://github.com/Losera/LANTERN/issues/74) and
 decided the frozen grading key contract. It is recorded in
 [the grading key contract](grading-key.md): a per-case `lantern.grading.key` JSON
-document with its own approval record, binding to rubric requirements by stable `id`,
-deciding each requirement either by a closed predicate vocabulary or by a human verdict
-recorded in a `lantern.grading.workrecord` document, reaching the grader as an explicit
-third parameter from the local CLI as well as the two Alpha callers.
+document at `fixtures/keys/<case-id>.key.json` with a companion approval record, binding
+to rubric requirements by stable `id`, deciding each requirement by a closed
+three-predicate vocabulary, by a human verdict recorded in a
+`lantern.grading.workrecord` document, or as `blocked` when no observable condition can
+be stated. Grading runs as **a separate pass after import** through a new
+`runner.cli grade` command, keeping the keyword-only signature the
+[measurement handoff](measurement-handoff.md) already proposed, so a key revision
+re-grades retained evidence instead of forcing new inference.
+
+That choice has a consequence the contract states plainly: attempt rows are append-only
+and keep `correctness: unknown`, so `runner/analysis.py` and `runner/export.py` must join
+the work record to report correctness at all. That join is issue 89's work, and until it
+exists no correctness figure reaches an export.
 
 **Nothing is graded and no key is approved.** `parsing.grade` still refuses,
 `python3 tools/check_app.py` still reports two seams refusing, and every record's
 correctness remains `unknown`. [Issue 89](https://github.com/Losera/LANTERN/issues/89)
-implements the contract and applies the lead-owned promotion;
-[issue 84](https://github.com/Losera/LANTERN/issues/84) still needs both that and an
-approved case.
+implements the contract and applies the lead-owned promotion, whose scope the contract
+now names line by line; [issue 84](https://github.com/Losera/LANTERN/issues/84) still
+needs both that and an approved case.
 
-The format was exercised against the one existing case and **one requirement could not
-be frozen.** `fixtures/keys/campus-transport.key.json` is a draft marked
-`FORMAT_EXERCISE` that grading must refuse. Its first requirement asks for the route
-"better supported" by three conflicting evidence items while the rubric states no
-weighting, so no option set can be named in advance. That entry carries a `blocked`
-field, a key with any such entry can never be approved, and the missing weighting is
-work for [issue 76](https://github.com/Losera/LANTERN/issues/76).
+`fixtures/keys/campus-transport.key.json` is a `DRAFT` key written against the one
+existing case, shipping no approval record, which grading refuses. Three of its four
+requirements were expressible. The first was not: it asks for the route "better
+supported" by three conflicting evidence items while the rubric states no weighting, so
+no option set can be named and the `insufficient` branch is equally unadjudicable. That
+entry is `decidable: "blocked"`, which makes the key unapprovable. The missing weighting
+is work for [issue 76](https://github.com/Losera/LANTERN/issues/76). This is not a new
+discovery — the measurement handoff already recorded that the rubric must be revised,
+naming requirement 2 — and what is new is only that the hard blocker is requirement 1.
+
+An adversarial review before submission corrected ten defects in the first draft of the
+contract, three of them statements that were false about this repository: a predicate
+specified over a `Decision.evidence_ids` field that does not exist, a refusal list that
+silently overrode evaluation.md's `unknown` for a missing or contradictory key, and a
+claim that the grading refusal is the only thing keeping ungraded attempts out of the
+dataset. The corrected contract separates configuration errors, which raise, from grading
+outcomes, which follow evaluation.md.
 
 Verified on this change: `python3 tools/check_bootstrap.py --self-test`,
 `python3 tools/check_bootstrap.py`, `python3 tools/check_app.py`,
 `python3 -m runner.cli validate fixtures/cases/example-campus-transport.json`, and a
-read-only cross-check binding every key entry to its case requirement. No model, GPU,
-Alpha, or grading run occurred.
+read-only cross-check that binds every key entry to its case requirement, asserts the
+`status` enum, and introspects `runner.parsing` to confirm every field a predicate reads
+exists. No model, GPU, Alpha, or grading run occurred.
 
 ## Earlier checkpoint: cleanup merged, November 28, 2026
 
@@ -39,8 +59,9 @@ verification passed on both exact heads. LANTERN's three CI lanes passed, and
 the deck suite passed all 74 tests. The original checkout and retained
 verification worktrees are preserved.
 
-The next product action remains the frozen grading key decision in
-[issue 74](https://github.com/Losera/LANTERN/issues/74), coordinated with the
+The next product action was then the frozen grading key decision in
+[issue 74](https://github.com/Losera/LANTERN/issues/74) — since decided, see the
+current checkpoint above — coordinated with the
 case vocabulary, cue inventory and held-out split in
 [issue 76](https://github.com/Losera/LANTERN/issues/76).
 [Issue 89](https://github.com/Losera/LANTERN/issues/89) now tracks the missing

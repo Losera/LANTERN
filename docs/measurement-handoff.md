@@ -120,12 +120,14 @@ axis and stays `unknown` throughout.
 implemented it removed that gate and turned `main` red — see PR 50 and
 `docs/status.md`.
 
-The decisions for when grading does resume are on issue 9: the signature becomes
-`grade(decision, case, *, key: GradingKey)`, grading runs as a separate pass
-after import rather than inline, and the frozen key lives at
-`fixtures/keys/<rubric-id>.json` and is copied into the run's `inputs/` and
-hashed. **No grading key exists yet**, and none can be written until the rubric
-is revised — see below.
+The contract for when grading does resume is decided and recorded in
+[the grading key contract](grading-key.md), which supersedes the proposal this
+section carried. It keeps the keyword-only signature and the separate grading pass
+after import, and replaces `fixtures/keys/<rubric-id>.json` with
+`fixtures/keys/<case-id>.key.json`, because a key's predicates name the case's
+option and evidence identifiers. **No grading key is approved**, and the one draft
+in the repository is a format exercise that grading refuses; none can be approved
+until the rubric is revised — see below.
 
 ## Traps, each of which has already cost time
 

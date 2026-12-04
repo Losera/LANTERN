@@ -65,11 +65,13 @@ The seams and what each one waits on:
 
 `parsing.grade`'s blocker changed on December 2, 2026. The contract it waited on is
 decided and recorded in [the grading key contract](grading-key.md): a per-case
-`lantern.grading.key` JSON document at `fixtures/keys/<case-id>.key.json` with its
-own approval record, reaching the grader as an explicit third parameter, with human
-verdicts in a `lantern.grading.workrecord` document under
-`evidence/grading/<case-id>/`. Both formats are `schema_version: 0` and unstable
-under the status above. The seam still refuses: no key is approved, and the
+`lantern.grading.key` JSON document at `fixtures/keys/<case-id>.key.json` with a
+companion approval record, reaching the grader as keyword-only arguments in a separate
+grading pass after import, with requirement-level verdicts in a
+`lantern.grading.workrecord` document under `evidence/grading/<case-id>/`. Both formats
+are `schema_version: 0` and unstable under the status above. Because that pass runs after
+append-only rows are written, correctness reaches a reader only through a join the
+contract assigns to issue 89. The seam still refuses: no key is approved, and the
 implementation and promotion are issue 89.
 
 Promoting a seam is a separate, lead-applied change to `tools/check_app.py`: its
@@ -97,7 +99,9 @@ a frozen grading key, and agreement with a choice "cannot substitute for
 requirement-level grading". The consequence was not local. Both
 `alpha_import._record` and `alpha_batch.interpretation_ready` caught
 `NotImplementedError` from `grade` as their readiness gate, so the refusal was the
-single tripwire keeping ungraded attempts out of the append-only dataset. With it
+single tripwire keeping ungraded attempts out of an experimental import. Both call
+sites are conditional on non-pilot mode and `runner/cli.py` never calls grading, so
+approved pilot and local paths write `correctness: unknown` without it. With it
 removed, the importer would have stamped a correctness no approved rubric supports,
 and the offline lane went red for one commit. The seam is restored, and its refusal
 now names the missing grading key rather than the rubric. The draft is retained on
