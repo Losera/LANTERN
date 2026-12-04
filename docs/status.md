@@ -11,8 +11,12 @@ three-predicate vocabulary, by a human verdict recorded in a
 `lantern.grading.workrecord` document, or as `blocked` when no observable condition can
 be stated. Grading runs as **a separate pass after import** through a new
 `runner.cli grade` command, keeping the keyword-only signature the
-[measurement handoff](measurement-handoff.md) already proposed, so a key revision
-re-grades retained evidence instead of forcing new inference.
+[measurement handoff](measurement-handoff.md) already proposed, so grading can be re-run
+over retained evidence without new inference. The key it re-runs with is the one already
+approved before generation: a **revised** key needs new attempts, because
+`docs/evaluation.md` requires approval before held-out generation, and applying a revised
+key to already-collected attempts is exploratory work that is labelled as such and never
+merged into a held-out report.
 
 That choice has a consequence the contract states plainly: attempt rows are append-only
 and keep `correctness: unknown`, so `runner/analysis.py` and `runner/export.py` must join
@@ -36,14 +40,12 @@ is work for [issue 76](https://github.com/Losera/LANTERN/issues/76). This is not
 discovery — the measurement handoff already recorded that the rubric must be revised,
 naming requirement 2 — and what is new is only that the hard blocker is requirement 1.
 
-A cross-vendor verifier then found a contradiction that a same-vendor one passed: the
-separate pass was advertised as letting a *revised* key re-grade a retained run, which
-evaluation.md's preapproval rule forbids and which the contract's own hash and timestamp
-checks would refuse. The contract now says what the pass actually buys — re-running
-grading with the key already approved before generation — and records that a revised key
-needs new attempts, with any re-grade of existing attempts labelled exploratory in its own
-work record. The same pass required the approval record to name the sha256 of the key it
-approves, since a non-empty record beside a later-edited key otherwise attests to nothing.
+The re-grading rule above exists because a cross-vendor verifier found a contradiction
+that a same-vendor one passed: the separate pass had been advertised as letting a revised
+key re-grade a retained run, which evaluation.md's preapproval rule forbids and which the
+contract's own hash and timestamp checks would have refused. The same pass required the
+approval record to name the sha256 of the key it approves, since a non-empty record beside
+a later-edited key otherwise attests to bytes that no longer exist.
 
 An adversarial review before submission corrected ten defects in the first draft of the
 contract, three of them statements that were false about this repository: a predicate
