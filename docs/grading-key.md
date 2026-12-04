@@ -64,6 +64,11 @@ Approval is recorded in the companion `.approval.md` file, not inside the key. T
 carries only `status`, so there is one source of truth for approval and the key's own
 hash does not change when an approval record is written.
 
+The approval record must name the **sha256 of the key file it approves**, and must be
+dated. Without the hash it approves nothing in particular: a non-empty record sitting
+beside a later-edited key would satisfy a presence check while attesting to bytes that no
+longer exist. Grading refuses on a missing or mismatched hash, per section 5.
+
 **What the Alpha path must change.** [`alpha_batch.prepare`](../runner/alpha_batch.py)
 already refuses an empty or symlinked key, copies it into the run's frozen `inputs/`,
 records its sha256 in the batch evidence list, and `verify_inputs` refuses a run whose key
@@ -223,8 +228,10 @@ run rather than stamp a value onto an append-only record. So:
 
 - Raises: the key file is absent, unreadable, or not valid JSON; `status` is not exactly
   `APPROVED`; `case_id` or `rubric_id` does not match the case; any entry is `blocked`;
-  the approval record is absent, empty, or a symlink; the approval record postdates the
-  run's earliest attempt; a `mechanical` entry names a `kind` outside section 4.
+  the approval record is absent, empty, or a symlink; the approval record does not name
+  the sha256 of the key file it approves, or names a different one; the approval record
+  postdates the run's earliest attempt; a `mechanical` entry names a `kind` outside
+  section 4.
 - Yields `unknown`: an approved, applicable key that omits an entry for some rubric
   requirement, or whose entries contradict each other, and any attempt where no
   requirement is violated but one or more is indeterminate.
@@ -237,6 +244,26 @@ and a new exception class would be swallowed by the importer's generic handler o
 held-out generation and applied unchanged to every condition." So approval that postdates
 the attempts refuses, as listed above, and one key applies to all five arms of a run; a
 per-condition key is not permitted.
+
+**What a separate grading pass may and may not re-do.** Re-running the pass with the
+*same* approved key is permitted and is the point of section 7: a grading bug, a lost work
+record, or a later reader can all be served without new inference. Re-grading a run with a
+**revised** key is not a held-out measurement and must never be reported as one. The
+preapproval rule is what forbids it, and it forbids it for a reason: a key written or
+amended after its author has seen the responses is tuned to them, which is the failure
+evaluation.md's temporal clause exists to prevent. Three consequences follow, and they are
+consistent rather than coincidental:
+
+- Grading refuses when the approval postdates the run's earliest attempt.
+- On the Alpha path a revised key cannot match the sha256 frozen at preparation, so
+  section 7's bundle check refuses it too.
+- A revised key therefore needs **new attempts** to produce a held-out result. Applying one
+  to already-collected attempts is exploratory work: it may be done, but its output is
+  labelled exploratory in its own work record, never merged into a held-out report, and
+  the work record names the key sha256 that produced it so the two can never be confused.
+
+This is the one place where the separate pass buys less than it appears to. It buys
+re-running grading, not revising the rubric after the fact.
 
 ## 6. The work record
 
@@ -269,10 +296,11 @@ blocked `requirement_id` is invalid.
 ## 7. The access path
 
 Grading is **a separate pass after import**, not inline, as the
-[measurement handoff](measurement-handoff.md) already proposed. A key revision then
-re-grades a retained dataset instead of forcing new inference — decisive here, because
-Alpha runs cannot be repeated and the local pilot's attempts are evidence rather than
-something to regenerate.
+[measurement handoff](measurement-handoff.md) already proposed. The pass can be re-run
+over a retained dataset without new inference — decisive here, because Alpha runs cannot
+be repeated and the local pilot's attempts are evidence rather than something to
+regenerate. What re-runs is the *pass*, with the key that was already approved before
+generation; section 5 is explicit that a **revised** key may not re-grade that run.
 
 ```text
 grade(decision, case, *, key: GradingKey, verdicts: Mapping[str, Verdict]) -> Correctness

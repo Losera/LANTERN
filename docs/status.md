@@ -36,6 +36,15 @@ is work for [issue 76](https://github.com/Losera/LANTERN/issues/76). This is not
 discovery — the measurement handoff already recorded that the rubric must be revised,
 naming requirement 2 — and what is new is only that the hard blocker is requirement 1.
 
+A cross-vendor verifier then found a contradiction that a same-vendor one passed: the
+separate pass was advertised as letting a *revised* key re-grade a retained run, which
+evaluation.md's preapproval rule forbids and which the contract's own hash and timestamp
+checks would refuse. The contract now says what the pass actually buys — re-running
+grading with the key already approved before generation — and records that a revised key
+needs new attempts, with any re-grade of existing attempts labelled exploratory in its own
+work record. The same pass required the approval record to name the sha256 of the key it
+approves, since a non-empty record beside a later-edited key otherwise attests to nothing.
+
 An adversarial review before submission corrected ten defects in the first draft of the
 contract, three of them statements that were false about this repository: a predicate
 specified over a `Decision.evidence_ids` field that does not exist, a refusal list that
