@@ -66,7 +66,8 @@ result. See [`runner/models.py`](runner/models.py) and
 **Seams refuse instead of guessing.** Work blocked on an unapproved decision
 raises `NotImplementedError` naming the missing approval, because a stub that
 returns plausible data is indistinguishable from a result once it reaches the
-export. Two seams are open: `parsing.grade` waits on a frozen grading key, and
+export. Two seams are open: `parsing.grade` waits on an approved key under the
+decided [grading key contract](docs/grading-key.md), and
 `tools.ToolRegistry.execute` waits on a tool contract. The offline lane asserts
 that each one still refuses, so an implementation cannot land while the lane
 claims the opposite. See [proposed formats and module boundaries](docs/contracts.md).
@@ -128,7 +129,7 @@ exercised by the offline lane.
 ```text
 runner/      experiment runner: implemented parts and declared seams
 frontend/    static evidence view; reads frontend/data/export.json
-fixtures/    an example case and clearly labelled synthetic attempts
+fixtures/    an example case, an unapproved draft grading key, and clearly labelled synthetic attempts
 tools/       offline checkers and Alpha helper test suites
 examples/    reviewed Slurm job scripts and diagnostics
 evidence/    retained output from runs that cannot be reproduced on demand
@@ -269,7 +270,7 @@ with its [summary](evidence/local/pilot-2026-11-08/summary.json).
 | Framing pair | `stable` — recorded choices agree; 0 flips |
 | Correction pair | `stable` — recorded choices agree |
 | Effect | `none_measured` |
-| Correctness | `unknown` for all 20 attempts: no frozen grading key exists |
+| Correctness | `unknown` for all 20 attempts: no approved grading key exists |
 
 The bundle also records its own verification: frozen input hashes verified, all
 20 raw outputs re-parsed without modification, the export matching the records,
@@ -339,7 +340,8 @@ Condition expansion, the failure taxonomy, append-only recording, oracle trace
 emission, paired analysis, the export projection, the condition-sensitive
 renderer, the strict response parser, the local Ollama adapter, and the resumable
 `run` command are implemented and checked. Two seams remain open: `parsing.grade`
-on a frozen grading key, and `tools.ToolRegistry.execute` on a tool contract. The
+on an approved key under the decided [grading key contract](docs/grading-key.md),
+and `tools.ToolRegistry.execute` on a tool contract. The
 Alpha batch coordinator is merged and deliberately inert, waiting on an approved
 case, grading key, and allocation. [Current status and handoff](docs/status.md)
 owns the dated verification record; GitHub Issues own live task state.
@@ -386,13 +388,14 @@ and historical alternatives under the boundary in [research](docs/research.md#wh
 2. [Project brief, decisions, and architecture boundaries](docs/project.md).
 3. [Proposed formats and module boundaries](docs/contracts.md).
 4. [Evaluation methods and evidence requirements](docs/evaluation.md).
-5. [Alpha constraints and readiness gates](docs/alpha.md).
-6. [Frozen Alpha batches and recovery](docs/alpha-batch.md).
-7. [Research summary, attribution, and pinned sources](docs/research.md).
-8. [Current status and handoff](docs/status.md).
-9. [Handoff for the first real measurement](docs/measurement-handoff.md).
-10. [Terminal interface direction and its findings register](docs/interface-direction.md).
-11. [Contributor walkthrough](CONTRIBUTING.md).
+5. [The frozen grading key contract](docs/grading-key.md).
+6. [Alpha constraints and readiness gates](docs/alpha.md).
+7. [Frozen Alpha batches and recovery](docs/alpha-batch.md).
+8. [Research summary, attribution, and pinned sources](docs/research.md).
+9. [Current status and handoff](docs/status.md).
+10. [Handoff for the first real measurement](docs/measurement-handoff.md).
+11. [Terminal interface direction and its findings register](docs/interface-direction.md).
+12. [Contributor walkthrough](CONTRIBUTING.md).
 
 ## License and attribution
 
